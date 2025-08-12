@@ -1,0 +1,80 @@
+-- SQL Joins for Task 5: Combining Data from Multiple Tables
+-- This script demonstrates different types of SQL JOINs on the retail_db schema.
+
+-- 1. Use the retail_db database
+USE retail_db;
+
+-- 2. INNER JOIN
+-- An INNER JOIN returns only the rows where there is a match in both tables.
+-- This query lists all sales and the first and last name of the employee who handled them.
+-- It will not show employees who have not handled any sales.
+SELECT
+    S.SaleID,
+    S.SaleDate,
+    S.TotalAmount,
+    E.FirstName AS EmployeeFirstName,
+    E.LastName AS EmployeeLastName
+FROM Sales AS S
+INNER JOIN Employees AS E ON S.EmployeeID = E.EmployeeID;
+
+-- 3. LEFT JOIN
+-- A LEFT JOIN returns all rows from the left table (Sales in this case) and
+-- the matched rows from the right table (Customers). If there's no match,
+-- the customer columns will show NULL. This query lists all sales and their
+-- corresponding customer's name, if a customer is associated with the sale.
+SELECT
+    S.SaleID,
+    S.SaleDate,
+    C.FirstName AS CustomerFirstName,
+    C.LastName AS CustomerLastName
+FROM Sales AS S
+LEFT JOIN Customers AS C ON S.CustomerID = C.CustomerID;
+
+-- 4. RIGHT JOIN
+-- A RIGHT JOIN returns all rows from the right table (Products) and the matched
+-- rows from the left table (Sale_Items). This query lists all products, and if they
+-- have been sold, it shows the SaleID. It will show products that have never been sold.
+SELECT
+    P.ProductName,
+    P.Price,
+    SI.SaleID
+FROM Sale_Items AS SI
+RIGHT JOIN Products AS P ON SI.ProductID = P.ProductID;
+
+-- 5. Emulation of FULL OUTER JOIN (using UNION)
+-- MySQL does not have a direct FULL OUTER JOIN. This query combines the results
+-- of a LEFT JOIN and a RIGHT JOIN to get all rows from both tables,
+-- regardless of a match. It will show all customers and all sales,
+-- including sales without a customer and customers without a sale.
+SELECT
+    C.FirstName,
+    C.LastName,
+    S.SaleID
+FROM Customers AS C
+LEFT JOIN Sales AS S ON C.CustomerID = S.CustomerID
+
+UNION
+
+SELECT
+    C.FirstName,
+    C.LastName,
+    S.SaleID
+FROM Customers AS C
+RIGHT JOIN Sales AS S ON C.CustomerID = S.CustomerID
+WHERE C.CustomerID IS NULL;
+
+-- 6. Joining more than two tables
+-- This query demonstrates how to join three tables to get a comprehensive view.
+-- It lists sales details, including the customer's name and the employee's name
+-- who processed the sale.
+SELECT
+    S.SaleID,
+    S.SaleDate,
+    S.TotalAmount,
+    C.FirstName AS CustomerFirstName,
+    C.LastName AS CustomerLastName,
+    E.FirstName AS EmployeeFirstName,
+    E.LastName AS EmployeeLastName
+FROM Sales AS S
+INNER JOIN Customers AS C ON S.CustomerID = C.CustomerID
+INNER JOIN Employees AS E ON S.EmployeeID = E.EmployeeID;
